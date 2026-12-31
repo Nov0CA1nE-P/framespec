@@ -360,7 +360,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_df.add_argument("--demo-eval", action="store_true", help="Evaluate with built-in/synthetic demo data without Pro license")
     p_df.set_defaults(func=_cmd_diff)
 
-    p_cg = sub.add_parser("codegen", help="Generate C99 (free), or Pro targets: C++17, Rust no_std (Beta), Python, Wireshark Lua (Beta), ICD")
+    p_cg = sub.add_parser("codegen", help="Generate C99 (free), or Pro targets: C++17, Rust no_std, Python, Wireshark Lua, ICD")
     p_cg.add_argument("--spec", required=True)
     p_cg.add_argument("--lang", choices=("c99", "cpp17", "rust", "python", "lua", "icd_html", "icd_md", "dbc_c99"), default="c99")
     p_cg.add_argument("--out", default="")

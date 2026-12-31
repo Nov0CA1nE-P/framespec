@@ -38,16 +38,18 @@ PY
 
 echo "=== [5/6] HTML JS syntax (node --check) ==="
 python3 - <<'PY'
-import os, re, subprocess, tempfile
-for h in [
-    "src/framespec/webui/index.html",
-    "output/landing-page/index.html",
-    "output/demo_report_smartcar.html",
-    "output/demo_report_real_ubx.html",
-    "output/demo_diff_report.html",
-    "output/demo_icd_smartcar.html",
-]:
-    s = open(h, encoding="utf-8").read()
+import os, pathlib, re, subprocess, tempfile
+candidates = [
+    pathlib.Path("src/framespec/webui/index.html"),
+    pathlib.Path("output/landing-page/index.html"),
+    *sorted(pathlib.Path("output").glob("demo_*.html")),
+    *sorted(pathlib.Path("docs").glob("*.html")),
+]
+checked = 0
+for hp in candidates:
+    if not hp.is_file():
+        continue
+    s = hp.read_text(encoding="utf-8")
     for js in re.findall(r"<script[^>]*>(.*?)</script>", s, re.S):
         if js.strip():
             with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as f:
@@ -56,7 +58,9 @@ for h in [
                 subprocess.run(["node", "--check", p], check=True)
             finally:
                 os.unlink(p)
-    print(f"[OK] {h}")
+    checked += 1
+    print(f"[OK] {hp.as_posix()}")
+assert checked >= 2, f"Expected >=2 HTML files checked, got {checked}"
 PY
 
 echo "=== [6/6] Leak check: no private seed in src or dist artifacts ==="

@@ -126,7 +126,7 @@
   <section class="hero container">
     <div class="pill">● v2.0.0 已发布 · 单文件 125 KB · 离线 Ed25519 正式公钥 · Linux / macOS / Windows</div>
     <h1>别再对着未知十六进制盲猜了。<br><span class="grad">一键嗅探 · 实机验证 · 6 端代码/PCAP</span></h1>
-    <p>专为嵌入式、机器人、无人机与通信研发打造。直接丢入真实 u-blox GNSS 或未知 <code>.bin</code> 自动逆向同步头/变长头/COBS/CRC；与 <code>pyubx2</code> 和 <code>cantools</code> 完成<strong>三类独立对比均 0 偏差</strong>（真实 u-blox 抓包 692 项 + 真实 CAN 抓包 315 项去重独立检查 + 9 份真实 DBC/随机载荷 2,958 项）；内置原生 POSIX 串口（仅 macOS/Linux）、发包器、A/B CI 门禁与 <code>.pcap</code>/代码包导出（Rust 与 Wireshark Lua 为 Beta）。</p>
+    <p>专为嵌入式、机器人、无人机与通信研发打造。直接丢入真实 u-blox GNSS 或未知 <code>.bin</code> 自动逆向同步头/变长头/COBS/CRC；与 <code>pyubx2</code> 和 <code>cantools</code> 完成<strong>三类独立对比均 0 偏差</strong>（真实 u-blox 抓包 692 项 + 真实 CAN 抓包 315 项去重独立检查 + 9 份真实 DBC/随机载荷 2,958 项）；内置原生串口（macOS / Linux / Windows，零 <code>pyserial</code>）、发包器、A/B CI 门禁与 <code>.pcap</code>/代码包导出（已在真实 <code>rustc</code> 与 <code>tshark</code> CI 验证）。</p>
     <div class="hero-cta">
       <a class="btn btn-primary" href="https://github.com/Nov0CA1nE-P/framespec/releases/latest">免费下载 v2.0.0 (.pyz / .whl)</a>
       <button type="button" class="btn" data-plan="early_bird_99">早鸟 Pro 登记（¥99 / $19）</button>
@@ -186,13 +186,13 @@
       </article>
       <article class="card">
         <div class="icon">SERIAL + BUILDER</div>
-        <h3>原生 POSIX 串口监听 &amp; 协议发包器</h3>
-        <p>零 <code>pyserial</code> 依赖直接用 <code>termios</code> 监听串口（<strong>仅 macOS / Linux</strong>；Windows 暂不支持原生串口）并实时录制 <code>.bin</code>；内置 Packet Builder 表单计算 CRC/转义、复制 C 数组或仅向 <code>127.0.0.1</code> UDP 发送测试帧。</p>
+        <h3>原生串口监听 &amp; 协议发包器</h3>
+        <p>零 <code>pyserial</code> 依赖监听串口（macOS/Linux <code>termios</code> + Windows <code>kernel32 ctypes</code>；Windows 已过 CI 与 mock 单测，物理 COM 口待实机验证）并实时录制 <code>.bin</code>；内置 Packet Builder 表单计算 CRC/转义、复制 C 数组或仅向 <code>127.0.0.1</code> UDP 发送测试帧。</p>
       </article>
       <article class="card">
         <div class="icon">6-TARGET + PCAP</div>
         <h3>单一真源生成 6 端代码与 Wireshark <code>.pcap</code></h3>
-        <p>一键打包导出 <code>.zip</code>（C99/C++17 已过 <code>-Werror</code>，Rust <code>no_std</code> 与 Wireshark Lua 为 <strong>Beta，未在真实工具链验证</strong>）与标准 <code>.pcap</code>。</p>
+        <p>一键打包导出 <code>.zip</code>（C99/C++17 已过 <code>-Werror</code>，Rust <code>no_std</code> 已过真实 <code>rustc -D warnings</code> 与单测，Wireshark Lua 已过真实 <code>tshark</code> 抓包解析验证）与标准 <code>.pcap</code>。</p>
       </article>
       <article class="card">
         <div class="icon">A/B CI DIFF</div>
