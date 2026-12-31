@@ -481,14 +481,14 @@ class TestPerformanceLicenseStreamAndPyz(unittest.TestCase):
             self.skipTest("Run src/build_portable.py first")
         with tempfile.TemporaryDirectory() as td:
             t = Path(td)
-            r = subprocess.run([sys.executable, str(pyz), "demo", "--out", str(t / "d")], cwd=t, text=True, capture_output=True)
+            r = subprocess.run([sys.executable, str(pyz), "demo", "--out", str(t / "d")], cwd=t, text=True, encoding="utf-8", errors="replace", capture_output=True)
             self.assertEqual(r.returncode, 0, r.stderr)
-            rs = subprocess.run([sys.executable, str(pyz), "sniff", "--data", str(t / "d" / "mystery_sensor.bin")], cwd=t, text=True, capture_output=True)
+            rs = subprocess.run([sys.executable, str(pyz), "sniff", "--data", str(t / "d" / "mystery_sensor.bin")], cwd=t, text=True, encoding="utf-8", errors="replace", capture_output=True)
             self.assertEqual(rs.returncode, 0, rs.stderr)
             self.assertIn("EB 90", rs.stdout)
-            rd = subprocess.run([sys.executable, str(pyz), "diff", "--demo-eval", "--mode", "binary", "--spec", str(t / "d" / "smartcar_pid.yaml"), "--baseline", str(t / "d" / "smartcar_pid.bin"), "--candidate", str(t / "d" / "smartcar_pid_v2.bin")], cwd=t, text=True, capture_output=True)
+            rd = subprocess.run([sys.executable, str(pyz), "diff", "--demo-eval", "--mode", "binary", "--spec", str(t / "d" / "smartcar_pid.yaml"), "--baseline", str(t / "d" / "smartcar_pid.bin"), "--candidate", str(t / "d" / "smartcar_pid_v2.bin")], cwd=t, text=True, encoding="utf-8", errors="replace", capture_output=True)
             self.assertEqual(rd.returncode, 0, rd.stdout + rd.stderr)
-            rf = subprocess.run([sys.executable, str(pyz), "diff", "--demo-eval", "--mode", "binary", "--spec", str(t / "d" / "smartcar_pid.yaml"), "--baseline", str(t / "d" / "smartcar_pid_v2.bin"), "--candidate", str(t / "d" / "smartcar_pid.bin")], cwd=t, text=True, capture_output=True)
+            rf = subprocess.run([sys.executable, str(pyz), "diff", "--demo-eval", "--mode", "binary", "--spec", str(t / "d" / "smartcar_pid.yaml"), "--baseline", str(t / "d" / "smartcar_pid_v2.bin"), "--candidate", str(t / "d" / "smartcar_pid.bin")], cwd=t, text=True, encoding="utf-8", errors="replace", capture_output=True)
             self.assertEqual(rf.returncode, 1, rf.stdout)
 
     def test_fft_and_control_helpers(self):

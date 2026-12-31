@@ -125,20 +125,20 @@ class TestAuditP0LicensingAndLocks(unittest.TestCase):
             env["HOME"] = td
             env["USERPROFILE"] = td
             # Locked codegen target (rust) -> rc 4
-            r = subprocess.run([sys.executable, "-m", "framespec", "codegen", "--spec", str(spec_p), "--lang", "rust"], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True)
+            r = subprocess.run([sys.executable, "-m", "framespec", "codegen", "--spec", str(spec_p), "--lang", "rust"], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r.returncode, 4, r.stderr)
             self.assertIn("PRO", r.stderr.upper())
 
             # Free target (c99) -> rc 0
-            r_free = subprocess.run([sys.executable, "-m", "framespec", "codegen", "--spec", str(spec_p), "--lang", "c99"], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True)
+            r_free = subprocess.run([sys.executable, "-m", "framespec", "codegen", "--spec", str(spec_p), "--lang", "c99"], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_free.returncode, 0, r_free.stderr)
 
             # Locked diff -> rc 4; fixture-signed key MUST be rejected against production key (rc 4)
-            r_diff = subprocess.run([sys.executable, "-m", "framespec", "diff", "--spec", str(spec_p), "--baseline", str(data_p), "--candidate", str(data2_p)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True)
+            r_diff = subprocess.run([sys.executable, "-m", "framespec", "diff", "--spec", str(spec_p), "--baseline", str(data_p), "--candidate", str(data2_p)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_diff.returncode, 4, r_diff.stderr)
 
             fixture_tok = issue_license("ci@example.org", tier="pro", seed_hex=TEST_DEMO_SEED_HEX)
-            r_diff_rej = subprocess.run([sys.executable, "-m", "framespec", "diff", "--spec", str(spec_p), "--baseline", str(data_p), "--candidate", str(data2_p)], env={**env, "PYTHONPATH": str(ROOT / "src"), "FRAMESPEC_LICENSE": fixture_tok}, capture_output=True, text=True)
+            r_diff_rej = subprocess.run([sys.executable, "-m", "framespec", "diff", "--spec", str(spec_p), "--baseline", str(data_p), "--candidate", str(data2_p)], env={**env, "PYTHONPATH": str(ROOT / "src"), "FRAMESPEC_LICENSE": fixture_tok}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_diff_rej.returncode, 4, r_diff_rej.stderr)
 
             # Unlocked diff when matching public key is patched in-process (tests never touch .secrets/)
@@ -149,20 +149,20 @@ class TestAuditP0LicensingAndLocks(unittest.TestCase):
                 "from framespec.__main__ import main; "
                 f"raise SystemExit(main(['diff','--spec',{str(spec_p)!r},'--baseline',{str(data_p)!r},'--candidate',{str(data2_p)!r}]))"
             )
-            r_diff_ok = subprocess.run([sys.executable, "-c", code_unlock], cwd=ROOT, env={**env, "FRAMESPEC_LICENSE": fixture_tok}, capture_output=True, text=True)
+            r_diff_ok = subprocess.run([sys.executable, "-c", code_unlock], cwd=ROOT, env={**env, "FRAMESPEC_LICENSE": fixture_tok}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_diff_ok.returncode, 0, r_diff_ok.stderr)
 
             # True random bytes sniff -> rc 3
             rnd = Path(td) / "rnd.bin"
             rng = random.Random(42)
             rnd.write_bytes(bytes(rng.getrandbits(8) for _ in range(512)))
-            r_sn = subprocess.run([sys.executable, "-m", "framespec", "sniff", "--data", str(rnd)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True)
+            r_sn = subprocess.run([sys.executable, "-m", "framespec", "sniff", "--data", str(rnd)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_sn.returncode, 3, r_sn.stderr)
 
             # Stuck constant-byte UART stream sniff -> rc 3
             stuck = Path(td) / "stuck.bin"
             stuck.write_bytes(b"\x22" * 512)
-            r_st = subprocess.run([sys.executable, "-m", "framespec", "sniff", "--data", str(stuck)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True)
+            r_st = subprocess.run([sys.executable, "-m", "framespec", "sniff", "--data", str(stuck)], env={**env, "PYTHONPATH": str(ROOT / "src")}, capture_output=True, text=True, encoding="utf-8", errors="replace")
             self.assertEqual(r_st.returncode, 3, r_st.stderr)
 
 

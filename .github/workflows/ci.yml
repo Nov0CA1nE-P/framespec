@@ -145,7 +145,7 @@ jobs:
               t = pathlib.Path(td)
 
               # 1. Single-frame smartcar_pid Lua + pcap
-              sc_yml, sc_raw = build_smartcar_demo()
+              sc_yml, sc_raw, _ = build_smartcar_demo()
               sc_spec = parse_binary_spec(sc_yml)
               sc_dec = decode_binary_stream(sc_spec, sc_raw, max_frame_details=500)
               sc_frames = [(i * 0.01, bytes.fromhex(fr["raw_hex"].replace(" ", ""))) for i, fr in enumerate(sc_dec["frames"])]
@@ -165,7 +165,7 @@ jobs:
               print(f"[PASS] tshark smartcar_pid.lua dissected {len(lines)} frames cleanly")
 
               # 2. Multiplexed drone_cobs_mux Lua (dissecting COBS-decoded frames)
-              dr_yml, dr_raw = build_drone_cobs_mux_demo()
+              dr_yml, dr_raw, _ = build_drone_cobs_mux_demo()
               dr_spec = parse_binary_spec(dr_yml)
               chunks, _ = split_delimited_stream(dr_raw, 0x00)
               dr_frames = []
