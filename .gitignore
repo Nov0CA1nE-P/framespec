@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+build/
+dist/
+*.egg-info/
+.venv/
+.secrets/
+.DS_Store
+output/dist/
+SHA256SUMS.txt

@@ -1,0 +1,15 @@
+VERSION ""
+NS_ :
+
+BS_:
+
+BU_: VCU MCU BMS
+
+BO_ 385 MotorStatus: 8 MCU
+ SG_ MotorRPM : 0|16@1- (1,0) [-10000|10000] "rpm" VCU
+ SG_ TorqueNm : 16|16@1- (0.1,0) [-500|500] "Nm" VCU
+ SG_ BusVoltage : 39|16@0+ (0.1,0) [0|1000] "V" VCU
+ SG_ PhaseCurrent : 55|16@0- (0.1,0) [-600|600] "A" VCU
+ SG_ DriveState : 62|2@0+ (1,0) [0|3] "" VCU
+
+VAL_ 385 DriveState 0 "OFF" 1 "READY" 2 "DRIVE" 3 "FAULT" ;

@@ -1,0 +1,24 @@
+name: sniffed_proto
+version: "0.1"
+description: "Auto-sniffed schema draft (verify units/scales against firmware)"
+framing: sync
+sync: "EB 90"
+endian: little
+checksum: crc16_modbus
+checksum_scope: after_sync
+timestamp_field: ts_ms
+timestamp_unit: ms
+seq_field: seq
+sample_rate_hz: 100
+fields:
+  - name: seq
+    type: u16
+  - name: ts_ms
+    type: u32
+    unit: ms
+  - name: ch_1
+    type: i16
+  - name: ch_2
+    type: i16
+  - name: ch_3
+    type: i16

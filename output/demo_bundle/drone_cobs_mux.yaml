@@ -1,0 +1,51 @@
+name: drone_cobs_mux
+version: "1.0"
+description: "COBS-framed multi-message-ID drone telemetry (synthetic demo)"
+framing: cobs
+endian: little
+checksum: crc16_modbus
+checksum_scope: all
+id_type: u8
+id_field: msg_id
+timestamp_field: ts_ms
+timestamp_unit: ms
+sample_rate_hz: 50
+messages:
+  - id: 0x01
+    name: IMU
+    description: "3-axis gyro & flight mode"
+    fields:
+      - name: ts_ms
+        type: u32
+        unit: ms
+      - name: roll_cdeg
+        type: i16
+        scale: 0.01
+        unit: deg
+      - name: pitch_cdeg
+        type: i16
+        scale: 0.01
+        unit: deg
+      - name: mode
+        type: u8
+        enum:
+          0: IDLE
+          1: STABILIZE
+          2: AUTO_WAYPOINT
+          3: LAND
+  - id: 0x02
+    name: Battery
+    description: "Pack voltage & current"
+    fields:
+      - name: ts_ms
+        type: u32
+        unit: ms
+      - name: pack_mv
+        type: u16
+        scale: 0.001
+        unit: V
+        warn_min: 14.0
+      - name: current_ca
+        type: i16
+        scale: 0.01
+        unit: A

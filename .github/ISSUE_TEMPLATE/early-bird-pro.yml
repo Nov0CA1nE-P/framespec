@@ -1,0 +1,32 @@
+name: Early-Bird Pro / Team License Inquiry
+description: Reserve a FrameSpec Pro v2.0.0 offline license or request team/lab licensing
+title: "[Early Bird] "
+labels: ["early-bird"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for your interest in **FrameSpec Pro v2.0.0**!
+        **Privacy warning:** This is a public GitHub issue — please **do NOT post private email addresses, license keys, or proprietary firmware/logs** here.
+  - type: dropdown
+    id: plan
+    attributes:
+      label: Tier of interest
+      options:
+        - "Personal Pro Early-Bird (¥99 / $19 one-time)"
+        - "Team / Lab 5-seat (¥799 / $149 one-time)"
+        - "Community feedback only"
+    validations:
+      required: true
+  - type: input
+    id: protocols
+    attributes:
+      label: Protocol / hardware you want to decode
+      placeholder: "e.g., STM32 UART binary, u-blox UBX, CAN DBC, COBS, SLIP..."
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Missing feature or preferred contact method (no private email in public)
+      placeholder: "Describe your workflow pain point or mention GitHub Discussions/DM."

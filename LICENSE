@@ -1,0 +1,26 @@
+FrameSpec Pro Source-Available Community & Commercial License
+
+Copyright (c) 2026 FrameSpec Pro (Nov0CA1nE-P). All rights reserved.
+
+1. Community Evaluation Tier (Free)
+   You may download, run, and evaluate the Community Edition free of charge,
+   including all built-in demo datasets, ASCII/CSV decoding, basic binary
+   decoding, Auto-Sniff, C99/DBC C99 header generation, and 25 Hz simulator.
+
+2. Personal Pro & Team / Lab Commercial Tiers
+   Unlocking Pro features (multi-target codegen, Wireshark .pcap / .zip bundle
+   export, live UDP / native serial streaming, and non-demo A/B CI diff gates)
+   for commercial or production work requires a valid offline Ed25519 FS2
+   license key issued by the author.
+
+3. Restrictions
+   You may not redistribute modified versions as a competing commercial
+   product, forge license keys, or remove copyright and license notices.
+
+4. Third-Party Datasets (evidence/real_datasets/)
+   Sample captures and DBC files included under evidence/real_datasets/ are
+   sourced from permissive MIT / BSD-3-Clause open-source repositories. See
+   evidence/real_datasets/SOURCES.md for exact upstream URLs and licenses.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED.

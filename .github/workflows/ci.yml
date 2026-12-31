@@ -1,0 +1,192 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test-matrix:
+    name: Tests (${{ matrix.os }} / Python ${{ matrix.python-version }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: ubuntu-latest, python-version: "3.8" }
+          - { os: ubuntu-latest, python-version: "3.10" }
+          - { os: ubuntu-latest, python-version: "3.13" }
+          - { os: macos-latest, python-version: "3.10" }
+          - { os: macos-latest, python-version: "3.13" }
+          - { os: windows-latest, python-version: "3.8" }
+          - { os: windows-latest, python-version: "3.10" }
+          - { os: windows-latest, python-version: "3.13" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+      - name: Install Python ${{ matrix.python-version }}
+        run: uv python install ${{ matrix.python-version }}
+      - name: Build portable .pyz
+        run: uv run --no-project --python ${{ matrix.python-version }} python src/build_portable.py
+      - name: Run unit test suite
+        run: uv run --no-project --python ${{ matrix.python-version }} python -m unittest discover -s tests -v
+      - name: CLI smoke test (real u-blox capture)
+        run: uv run --no-project --python ${{ matrix.python-version }} python output/dist/framespec.pyz sniff --data evidence/real_datasets/pygpsdata-NAV.log
+
+  toolchains-and-oracles:
+    name: Real Toolchains (rustc + tshark + gcc/clang) & Oracles
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: false
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install tshark & clang
+        run: |
+          sudo DEBIAN_FRONTEND=noninteractive apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends tshark clang
+          tshark --version | head -n 1
+          rustc --version
+          gcc --version | head -n 1
+          clang --version | head -n 1
+      - name: Run external oracle validation (pyubx2 + cantools)
+        run: uv run --no-project --with cantools --with pyubx2 python3 tests/verify_against_oracles.py
+      - name: Verify generated Rust #![no_std] code with real rustc (-D warnings + unit tests)
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, sys, tempfile
+          sys.path.insert(0, "src")
+          from framespec.spec import parse_binary_spec
+          from framespec.codegen import generate_rust_module
+          from framespec.templates import SMARTCAR_TEMPLATE_YAML, COBS_SENSOR_MUX_YAML, UBX_NAV_SPEC_YAML
+
+          with tempfile.TemporaryDirectory() as td:
+              t = pathlib.Path(td)
+              for name, yml in [
+                  ("smartcar_pid", SMARTCAR_TEMPLATE_YAML),
+                  ("drone_cobs_mux", COBS_SENSOR_MUX_YAML),
+                  ("ubx_nav", UBX_NAV_SPEC_YAML),
+              ]:
+                  sp = parse_binary_spec(yml)
+                  rs = t / f"{name}.rs"
+                  rs.write_text(generate_rust_module(sp), encoding="utf-8")
+                  for ed in ("2018", "2021"):
+                      subprocess.run(
+                          ["rustc", f"--edition={ed}", "--crate-type=lib", "-D", "warnings", str(rs), "-o", str(t / f"lib{name}_{ed}.rlib")],
+                          check=True,
+                      )
+                  print(f"[PASS] rustc --edition=2018,2021 -D warnings: {name}.rs")
+
+              # Runtime round-trip & error-path test for single-frame smartcar_pid
+              sc_rs = (t / "smartcar_pid.rs").read_text(encoding="utf-8")
+              harness = t / "smartcar_test.rs"
+              harness.write_text(
+                  sc_rs.replace("#![no_std]\n", "") + """
+          #[test]
+          fn roundtrip_and_errors() {
+              let tx = Frame { seq: 42, ts_ms: 1000, target_mm_s: 1800, speed_mm_s: -321, steer_cdeg: 120, gyro_z_dps10: -45, vbat_mv: 11500, flags: 3 };
+              let mut buf = [0u8; 64];
+              let n = tx.pack(&mut buf).unwrap();
+              assert_eq!(n, Frame::FRAME_SIZE);
+              let rx = Frame::unpack(&buf[..n]).unwrap();
+              assert_eq!(rx, tx);
+              buf[0] ^= 0xFF;
+              assert_eq!(Frame::unpack(&buf[..n]).unwrap_err(), Error::BadSync);
+              buf[0] ^= 0xFF;
+              buf[n - 1] ^= 0x01;
+              assert_eq!(Frame::unpack(&buf[..n]).unwrap_err(), Error::BadChecksum);
+              assert_eq!(Frame::unpack(&buf[..4]).unwrap_err(), Error::BufferTooShort);
+          }
+          """,
+                  encoding="utf-8",
+              )
+              subprocess.run(["rustc", "--edition=2021", "--test", str(harness), "-o", str(t / "sc_test")], check=True)
+              subprocess.run([str(t / "sc_test")], check=True)
+
+              # Runtime round-trip & BadLength check for multiplexed varlen ubx_nav
+              ubx_rs = (t / "ubx_nav.rs").read_text(encoding="utf-8")
+              uharness = t / "ubx_test.rs"
+              uharness.write_text(
+                  ubx_rs.replace("#![no_std]\n", "") + """
+          #[test]
+          fn ubx_mux_roundtrip_and_bad_length() {
+              let tx = NAV_DOP { i_tow: 123456, g_dop: 110, p_dop: 95, t_dop: 60, v_dop: 80, h_dop: 55, n_dop: 40, e_dop: 35 };
+              let mut buf = [0u8; 64];
+              let n = tx.pack(&mut buf).unwrap();
+              let rx = NAV_DOP::unpack(&buf[..n]).unwrap();
+              assert_eq!(rx, tx);
+              buf[4] ^= 0x01; // corrupt length byte
+              assert_eq!(NAV_DOP::unpack(&buf[..n]).unwrap_err(), Error::BadLength);
+          }
+          """,
+                  encoding="utf-8",
+              )
+              subprocess.run(["rustc", "--edition=2021", "--test", str(uharness), "-o", str(t / "ubx_test")], check=True)
+              subprocess.run([str(t / "ubx_test")], check=True)
+              print("[PASS] Rust runtime unit tests (smartcar_pid + ubx_nav)")
+          PY
+      - name: Verify generated Wireshark Lua dissectors with real tshark
+        run: |
+          python3 - <<'PY'
+          import pathlib, subprocess, sys, tempfile
+          sys.path.insert(0, "src")
+          from framespec.codegen import generate_wireshark_lua
+          from framespec.decoder import decode_binary_stream, export_pcap
+          from framespec.demo_data import build_smartcar_demo, build_drone_cobs_mux_demo
+          from framespec.framing import cobs_decode, split_delimited_stream
+          from framespec.spec import parse_binary_spec
+
+          with tempfile.TemporaryDirectory() as td:
+              t = pathlib.Path(td)
+
+              # 1. Single-frame smartcar_pid Lua + pcap
+              sc_yml, sc_raw = build_smartcar_demo()
+              sc_spec = parse_binary_spec(sc_yml)
+              sc_dec = decode_binary_stream(sc_spec, sc_raw, max_frame_details=500)
+              sc_frames = [(i * 0.01, bytes.fromhex(fr["raw_hex"].replace(" ", ""))) for i, fr in enumerate(sc_dec["frames"])]
+              sc_lua = t / "smartcar_pid.lua"
+              sc_pcap = t / "smartcar_pid.pcap"
+              sc_lua.write_text(generate_wireshark_lua(sc_spec), encoding="utf-8")
+              sc_pcap.write_bytes(export_pcap(sc_frames, udp_port=5555))
+              r = subprocess.run(
+                  ["tshark", "-X", f"lua_script:{sc_lua}", "-r", str(sc_pcap), "-Y", "smartcar_pid",
+                   "-T", "fields", "-e", "smartcar_pid.seq", "-e", "smartcar_pid.speed_mm_s", "-e", "smartcar_pid.vbat_mv"],
+                  capture_output=True, text=True, check=True,
+              )
+              assert "Lua Error" not in r.stderr, r.stderr
+              lines = [ln for ln in r.stdout.splitlines() if ln.strip()]
+              assert len(lines) >= 200, f"Expected >=200 dissected packets, got {len(lines)}"
+              assert all(len(ln.split("\t")) == 3 and all(p != "" for p in ln.split("\t")) for ln in lines[:10]), lines[:5]
+              print(f"[PASS] tshark smartcar_pid.lua dissected {len(lines)} frames cleanly")
+
+              # 2. Multiplexed drone_cobs_mux Lua (dissecting COBS-decoded frames)
+              dr_yml, dr_raw = build_drone_cobs_mux_demo()
+              dr_spec = parse_binary_spec(dr_yml)
+              chunks, _ = split_delimited_stream(dr_raw, 0x00)
+              dr_frames = []
+              for i, (_, ch) in enumerate(chunks):
+                  try:
+                      dr_frames.append((i * 0.02, cobs_decode(ch)))
+                  except Exception:
+                      pass
+              dr_lua = t / "drone_cobs_mux.lua"
+              dr_pcap = t / "drone_cobs_mux.pcap"
+              dr_lua.write_text(generate_wireshark_lua(dr_spec), encoding="utf-8")
+              dr_pcap.write_bytes(export_pcap(dr_frames, udp_port=5555))
+              r2 = subprocess.run(
+                  ["tshark", "-X", f"lua_script:{dr_lua}", "-r", str(dr_pcap), "-Y", "drone_cobs_mux",
+                   "-T", "fields", "-e", "drone_cobs_mux.msg_id"],
+                  capture_output=True, text=True, check=True,
+              )
+              assert "Lua Error" not in r2.stderr, r2.stderr
+              lines2 = [ln for ln in r2.stdout.splitlines() if ln.strip()]
+              assert len(lines2) >= 20, f"Expected >=20 multiplexed frames, got {len(lines2)}"
+              print(f"[PASS] tshark drone_cobs_mux.lua dissected {len(lines2)} multiplexed frames cleanly")
+          PY
+      - name: Run unified check.sh (tests + oracles + rebuild + pyz parity + node --check + leak check)
+        run: bash tools/check.sh

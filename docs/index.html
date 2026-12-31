@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>FrameSpec Pro v2.0 — 私有协议逆向嗅探 · 真实抓包验证 · 离线买断</title>
+<meta name="description" content="125 KB 单文件纯本地工具：已与 pyubx2/cantools 分三类对比 0 偏差；Auto-Sniff 逆向嗅探、原生 POSIX 串口（macOS/Linux）、发包器、A/B CI 门禁、离线 Ed25519 授权。">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #070b14; --surface: #0f172a; --surface-2: #15213a; --border: #253452;
+    --text: #e2e8f0; --muted: #94a3b8; --accent: #38bdf8; --accent-2: #34d399; --warn: #fbbf24;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    accent-color: #38bdf8; scrollbar-color: #475569 #0f172a;
+  }
+  @supports not (scrollbar-color: auto) {
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #475569; border-radius: 5px; }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; color: var(--text); line-height: 1.6; font-variant-numeric: tabular-nums;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", sans-serif;
+    background: radial-gradient(circle at 18% 0%, rgba(14,165,233,.14), transparent 42%),
+                radial-gradient(circle at 84% 10%, rgba(52,211,153,.10), transparent 38%), var(--bg);
+  }
+  a { color: inherit; text-decoration: none; }
+  .container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  nav { position: sticky; top: 0; z-index: 20; background: rgba(7,11,20,.9); backdrop-filter: blur(10px); border-bottom: 1px solid rgba(37,52,82,.75); }
+  .nav-inner { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1.04rem; }
+  .logo { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: linear-gradient(135deg,#0ea5e9,#10b981); color: #04111d; font-family: var(--mono); font-weight: 800; }
+  .nav-links { display: flex; gap: 16px; color: var(--muted); font-size: 0.9rem; align-items: center; }
+  .nav-links a:hover { color: var(--text); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 9px 18px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font-weight: 600; font-size: 0.92rem; cursor: pointer; }
+  .btn:hover { background: #1c2c4c; border-color: #3b5278; }
+  .btn-primary { background: linear-gradient(135deg,#0284c7,#059669); border-color: rgba(56,189,248,.6); color: #fff; }
+  .btn-sm { padding: 6px 12px; font-size: 0.84rem; }
+
+  .hero { padding: 68px 0 44px; text-align: center; }
+  .pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; background: rgba(56,189,248,.12); color: #7dd3fc; border: 1px solid rgba(56,189,248,.35); margin-bottom: 18px; }
+  .hero h1 { margin: 0 auto 16px; max-width: 860px; font-size: clamp(2rem,4.3vw,3.3rem); line-height: 1.12; letter-spacing: -0.03em; }
+  .hero h1 .grad { background: linear-gradient(90deg,#38bdf8,#34d399); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero p { margin: 0 auto 26px; max-width: 700px; color: var(--muted); font-size: 1.05rem; }
+  .hero-cta { display: flex; justify-content: center; flex-wrap: wrap; gap: 11px; margin-bottom: 14px; }
+  .stats-strip {
+    margin: 34px auto 0; max-width: 960px; display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px;
+  }
+  .stat { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 14px; text-align: center; }
+  .stat .num { font-family: var(--mono); font-size: 1.5rem; font-weight: 800; color: #f8fafc; }
+  .stat .lbl { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+
+  .mock-shell { margin: 28px auto 0; max-width: 980px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 28px 80px rgba(0,0,0,.55); overflow: hidden; }
+  .mock-bar { display: flex; align-items: center; justify-content: space-between; padding: 9px 14px; background: #0c1425; border-bottom: 1px solid var(--border); font-family: var(--mono); font-size: 0.76rem; color: var(--muted); flex-wrap: wrap; gap: 6px; }
+  .mock-body { padding: 16px; display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px; }
+  canvas.preview-wave { width: 100%; height: 220px; display: block; background: #050912; border-radius: 8px; border: 1px solid var(--border); }
+  .code-mini { margin: 0; padding: 12px; background: #050912; border: 1px solid var(--border); border-radius: 8px; font-family: var(--mono); font-size: 0.73rem; line-height: 1.48; color: #bae6fd; overflow: auto; }
+
+  section.block { padding: 58px 0; border-top: 1px solid rgba(37,52,82,.55); }
+  .sec-head { text-align: center; margin-bottom: 34px; }
+  .sec-head h2 { margin: 0 0 8px; font-size: 1.85rem; letter-spacing: -0.02em; }
+  .sec-head p { margin: 0 auto; max-width: 640px; color: var(--muted); }
+  .feat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .card .icon { display: inline-block; padding: 3px 9px; border-radius: 6px; background: rgba(56,189,248,.13); color: var(--accent); font-family: var(--mono); font-size: 0.76rem; font-weight: 700; margin-bottom: 11px; }
+  .card h3 { margin: 0 0 8px; font-size: 1.04rem; }
+  .card p { margin: 0; color: var(--muted); font-size: 0.9rem; }
+
+  .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); }
+  table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.88rem; }
+  th, td { padding: 11px 13px; border-bottom: 1px solid var(--border); text-align: left; }
+  thead th { background: var(--surface-2); color: #f1f5f9; white-space: nowrap; }
+  tbody tr:last-child td, tbody tr:last-child th { border-bottom: 0; }
+  tr.highlight { background: rgba(56,189,248,.07); }
+  .yes { color: var(--accent-2); font-weight: 700; } .no { color: #64748b; }
+
+  .price-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; align-items: stretch; }
+  .price-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+  .price-card.featured { border-color: var(--accent); box-shadow: 0 0 0 1px rgba(56,189,248,.35), 0 18px 50px rgba(14,165,233,.14); background: linear-gradient(180deg, rgba(14,165,233,.09), var(--surface) 40%); }
+  .tier-tag { font-size: 0.78rem; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .04em; }
+  .price-num { font-size: 2.2rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.1; }
+  .price-num span { font-size: 0.9rem; color: var(--muted); font-weight: 500; margin-left: 6px; }
+  .price-list { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 8px; color: #cbd5e1; font-size: 0.9rem; flex: 1; }
+  .price-list li::before { content: "✓ "; color: var(--accent-2); font-weight: 800; }
+
+  details { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 14px 18px; margin-bottom: 10px; }
+  summary { cursor: pointer; font-weight: 600; }
+  details p { color: var(--muted); margin: 10px 0 0; font-size: 0.92rem; }
+  footer { border-top: 1px solid var(--border); padding: 26px 0 38px; color: var(--muted); font-size: 0.85rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+
+  dialog:modal { overscroll-behavior: contain; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: 14px; width: min(500px,94vw); padding: 0; box-shadow: 0 24px 60px rgba(0,0,0,.65); }
+  dialog::backdrop { background: rgba(2,6,15,.72); overflow: hidden; overscroll-behavior: contain; }
+  .dlg-head { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+  .dlg-head h1 { margin: 0; font-size: 1.05rem; }
+  .dlg-body { padding: 16px 18px; display: flex; flex-direction: column; gap: 12px; }
+  .dlg-body label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+  .dlg-body input, .dlg-body select, .dlg-body textarea { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-2); color: var(--text); font: inherit; }
+  .dlg-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+  .toast { position: fixed; bottom: 72px; right: 18px; z-index: 40; background: #0f172a; border: 1px solid var(--accent); color: #e0f2fe; padding: 9px 14px; border-radius: 8px; font-size: 0.84rem; box-shadow: 0 10px 30px rgba(0,0,0,.45); }
+  @media (max-width: 820px) { .mock-body { grid-template-columns: 1fr; } .nav-links a.hide-sm { display: none; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="container nav-inner">
+    <a class="brand" href="#"><span class="logo">FS</span>FrameSpec Pro</a>
+    <div class="nav-links">
+      <a class="hide-sm" href="#features">核心能力</a>
+      <a class="hide-sm" href="#compare">竞品对比</a>
+      <a class="hide-sm" href="#pricing">买断定价</a>
+      <a class="hide-sm" href="#faq">FAQ</a>
+      <button type="button" class="btn btn-primary btn-sm" data-plan="early_bird_99">早鸟 ¥99 / $19</button>
+    </div>
+  </div>
+</nav>
+
+<div id="unconfiguredBanner" hidden role="alert" style="background:#78350f;color:#fef3c7;border-bottom:1px solid #f59e0b;padding:10px 18px;font-size:0.86rem;text-align:center">
+  ⚠ 未配置数据收集端点（<code>FORM_ENDPOINT</code>），当前仅本地预览，访客点击与表单提交不会回传运营者。部署前请按 <code>WTP_EXPERIMENT.md</code> 填入表单 POST 地址。
+</div>
+
+<main>
+  <section class="hero container">
+    <div class="pill">● v2.0.0 已发布 · 单文件 125 KB · 离线 Ed25519 正式公钥 · Linux / macOS / Windows</div>
+    <h1>别再对着未知十六进制盲猜了。<br><span class="grad">一键嗅探 · 实机验证 · 6 端代码/PCAP</span></h1>
+    <p>专为嵌入式、机器人、无人机与通信研发打造。直接丢入真实 u-blox GNSS 或未知 <code>.bin</code> 自动逆向同步头/变长头/COBS/CRC；与 <code>pyubx2</code> 和 <code>cantools</code> 完成<strong>三类独立对比均 0 偏差</strong>（真实 u-blox 抓包 692 项 + 真实 CAN 抓包 315 项去重独立检查 + 9 份真实 DBC/随机载荷 2,958 项）；内置原生 POSIX 串口（仅 macOS/Linux）、发包器、A/B CI 门禁与 <code>.pcap</code>/代码包导出（Rust 与 Wireshark Lua 为 Beta）。</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="https://github.com/Nov0CA1nE-P/framespec/releases/latest">免费下载 v2.0.0 (.pyz / .whl)</a>
+      <button type="button" class="btn" data-plan="early_bird_99">早鸟 Pro 登记（¥99 / $19）</button>
+      <a class="btn" href="./demo_report_real_ubx.html">真实 u-blox GNSS 报告 →</a>
+      <a class="btn" href="./demo_report_smartcar.html">单次波形报告 →</a>
+      <a class="btn" href="./demo_diff_report.html">A/B 回归报告 →</a>
+      <a class="btn" href="./demo_icd_smartcar.html">ICD 协议文档 →</a>
+    </div>
+    <div style="font-size:0.82rem;color:#64748b">开源可下载 · 跨平台 CI（Linux / macOS / Windows）· 早鸟与反馈通过 GitHub Issues 登记（请勿在公开 Issue 留下私人邮箱）。</div>
+
+    <div class="stats-strip">
+      <div class="stat"><div class="num">0 偏差</div><div class="lbl">UBX(692) / CAN(315) / DBC随机(2,958)</div></div>
+      <div class="stat"><div class="num">102k+</div><div class="lbl">50k 帧实测解码 fps (0.48–0.53s)</div></div>
+      <div class="stat"><div class="num">125 KB</div><div class="lbl">单文件 .pyz (含真实样本)</div></div>
+      <div class="stat"><div class="num">12 种</div><div class="lbl">标准 CRC / Fletcher8 / MCRF4XX</div></div>
+    </div>
+
+    <div class="mock-shell" aria-label="FrameSpec Pro v2.0 预览">
+      <div class="mock-bar">
+        <span>$ python3 framespec.pyz sniff --data pygpsdata-NAV.log</span>
+        <span style="color:#34d399">[#1] conf=0.995 sync=B5 62 varlen(u16) fletcher8 match=100.0%</span>
+      </div>
+      <div class="mock-body">
+        <canvas id="heroWave" class="preview-wave" aria-label="A/B 叠加波形预览"></canvas>
+        <pre class="code-mini">$ python3 framespec.pyz diff \
+  --spec smartcar_pid.yaml \
+  --baseline v1.bin \
+  --candidate v2.bin
+
+[CI PASS] v1.bin vs v2.bin
+  [PASS] max_corrupt_frames: 0 (&lt;= 0)
+  [PASS] max_dropped_frames: 0 (&lt;= 0)
+  [PASS] max_violations:     0 (&lt;= 0)
+  [PASS] max_overshoot: 17.43% -&gt; 2.12%
+
+# Strict C99 &amp; C++17 -Wall -Wextra -Werror
+# Zero heap allocation, alignment-safe</pre>
+      </div>
+    </div>
+  </section>
+
+  <section id="features" class="block container">
+    <div class="sec-head">
+      <h2>AI 一次对话抄不出来的「真机验证工程闭环」</h2>
+      <p>从真实硬件抓包逆向取证、原生串口/发包联调到自动化 CI 门禁与 6 端交付，全部收进 125 KB 单文件 <code>.pyz</code> 与标准 <code>.whl</code>。</p>
+    </div>
+    <div class="feat-grid">
+      <article class="card">
+        <div class="icon">AUTO-SNIFF VARLEN</div>
+        <h3>定长 + 变长二进制流自动逆向嗅探</h3>
+        <p>无需 Schema，自动识别同步头、COBS 与变长长度头 (<code>id+len</code>)，穷举 12 种校验算法；在真实 u-blox <code>pygpsdata-NAV.log</code> 上零提示检出 <code>B5 62 + fletcher8</code>（置信度 <code>0.995</code>、100% 匹配）。</p>
+      </article>
+      <article class="card">
+        <div class="icon">REAL CAN / UBX</div>
+        <h3>实车 DBC、CAN-FD 与 GNSS 混排流</h3>
+        <p>支持 <code>M</code>/<code>m</code> 复用信号、<code>SIG_VALTYPE_</code> 浮点、<code>cp1252</code>、GVRET <code>.csv</code>、CAN-FD <code>candump</code>、PCAN/CarBus <code>.trc</code>；真实 CAN 抓包 107 帧（两种格式去重 315 项独立检查）与 9 份真实 DBC/随机载荷（2,958 项）对比 <code>cantools</code> <strong>均 0 偏差</strong>。</p>
+      </article>
+      <article class="card">
+        <div class="icon">SERIAL + BUILDER</div>
+        <h3>原生 POSIX 串口监听 &amp; 协议发包器</h3>
+        <p>零 <code>pyserial</code> 依赖直接用 <code>termios</code> 监听串口（<strong>仅 macOS / Linux</strong>；Windows 暂不支持原生串口）并实时录制 <code>.bin</code>；内置 Packet Builder 表单计算 CRC/转义、复制 C 数组或仅向 <code>127.0.0.1</code> UDP 发送测试帧。</p>
+      </article>
+      <article class="card">
+        <div class="icon">6-TARGET + PCAP</div>
+        <h3>单一真源生成 6 端代码与 Wireshark <code>.pcap</code></h3>
+        <p>一键打包导出 <code>.zip</code>（C99/C++17 已过 <code>-Werror</code>，Rust <code>no_std</code> 与 Wireshark Lua 为 <strong>Beta，未在真实工具链验证</strong>）与标准 <code>.pcap</code>。</p>
+      </article>
+      <article class="card">
+        <div class="icon">A/B CI DIFF</div>
+        <h3>回归对比与 102k+ FPS 示波器</h3>
+        <p>Min-Max 包络抽稀保证 5 万帧丝滑缩放且不漏毛刺；一键对比固件 v1 vs v2 的错帧/丢包/RMSE/超调量，自动输出 <code>PASS/FAIL</code>（退出码 <code>0/1</code>）。</p>
+      </article>
+      <article class="card">
+        <div class="icon">ED25519 OFFLINE</div>
+        <h3>离线 Ed25519 非对称授权</h3>
+        <p>客户端仅内置公钥、零私钥、零云端回传，纯 Python 标准库验证 <code>FS2</code> 授权码（防伪造授权码，<strong>不防直接修改 Python 源码绕过</strong>）。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="compare" class="block container">
+    <div class="sec-head">
+      <h2>与商业竞品和开源方案的真实对比</h2>
+      <p>价格与能力基于 2026 年公开资料整理。</p>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="竞品对比矩阵">
+      <table>
+        <thead>
+          <tr><th>工具</th><th>定价模式</th><th>未知流嗅探</th><th>COBS/SLIP/多ID</th><th>A/B CI 回归门禁</th><th>6 端代码 + Lua/ICD</th><th>单文件离线</th></tr>
+        </thead>
+        <tbody>
+          <tr class="highlight"><th>FrameSpec Pro v2.0</th><td><strong>¥199 / $39 买断</strong></td><td class="yes">✓ 内置</td><td class="yes">✓ 原生</td><td class="yes">✓ 退出码 0/1</td><td class="yes">✓ 全套</td><td class="yes">✓ 125 KB</td></tr>
+          <tr><th>Serial Studio Pro</th><td>$179/年 或 $699 买断</td><td class="no">✗</td><td>Pro 锁定</td><td class="no">✗</td><td class="no">✗</td><td>重型安装</td></tr>
+          <tr><th>010 Editor</th><td>$59.95–$149.95 买断</td><td class="no">✗</td><td>手写模板</td><td class="no">✗ 无波形/CI</td><td class="no">✗</td><td>桌面安装包</td></tr>
+          <tr><th>PlotJuggler</th><td>开源免费 (MPL-2.0)</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td>重型 Qt</td></tr>
+          <tr><th>SavvyCAN</th><td>开源免费</td><td class="no">✗</td><td>仅 CAN</td><td class="no">✗</td><td class="no">✗</td><td>桌面安装包</td></tr>
+          <tr><th>Vector CANoe</th><td>$1,000–$10,000+/年</td><td>有限</td><td>CAN/LIN/Eth</td><td>企业套件</td><td>复杂配置</td><td>Win+硬件锁</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="pricing" class="block container">
+    <div class="sec-head">
+      <h2>一次买断，永久离线可用，拒绝微订阅</h2>
+      <p>包含 1 年大版本更新；团队版配离线签名授权码，适合研发内网与高校实验室报销。</p>
+    </div>
+    <div class="price-grid">
+      <div class="price-card">
+        <div class="tier-tag">Community</div>
+        <div class="price-num">¥0 <span>/ $0 免费评估</span></div>
+        <ul class="price-list">
+          <li>ASCII key=value / CSV 无限解析</li>
+          <li>基础二进制解码（≤ 4 通道 / ≤ 5 MB）</li>
+          <li>波形缩放平移与 A/B 光标测量</li>
+          <li>全部 5 套内置模拟演示数据</li>
+        </ul>
+        <button type="button" class="btn" data-plan="community_free">领取免费体验版通知</button>
+      </div>
+
+      <div class="price-card featured">
+        <div class="tier-tag">Personal Pro · 早鸟创始人</div>
+        <div class="price-num">¥99 <span>早鸟（正式 ¥199 / $39 买断）</span></div>
+        <ul class="price-list">
+          <li>Auto-Sniff 未知二进制自动逆向嗅探</li>
+          <li>COBS / SLIP / 多消息 ID / CAN DBC</li>
+          <li>A/B 回归对比 + CI 门禁退出码 (0/1)</li>
+          <li>6 端代码生成（含 Wireshark Lua &amp; ICD）</li>
+          <li>实时 UDP / SSE 示波器与 CSV/JSONL 导出</li>
+          <li>125 KB 单文件离线 <code>.pyz</code> + <code>.whl</code> 无水印报告</li>
+        </ul>
+        <button type="button" class="btn btn-primary" data-plan="early_bird_99">锁定早鸟名额（限前 20 席）</button>
+      </div>
+
+      <div class="price-card">
+        <div class="tier-tag">Team / Lab</div>
+        <div class="price-num">¥799 <span>/ $149（5 席位买断）</span></div>
+        <ul class="price-list">
+          <li>Personal Pro 全部能力 × 5 台离线设备</li>
+          <li>机器人/无人机团队、高校实验室共享</li>
+          <li>纯离线签名授权码，适配物理隔离内网</li>
+          <li>协助适配 2 个自定义私有协议模板</li>
+        </ul>
+        <button type="button" class="btn" data-plan="team_799">登记团队/实验室意向</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq" class="block container">
+    <div class="sec-head"><h2>常见问题</h2></div>
+    <div style="max-width:780px;margin:0 auto">
+      <details><summary>和自己让 AI 写一段 Python 解码脚本有什么区别？</summary><p>AI 能写出第一版 80 分脚本，但面对 COBS 254 字节跨块、Motorola 大端 DBC 位提取、C99/C++17 <code>-Werror</code> 零警告跨平台对齐、未知 <code>.bin</code> 校验穷举逆向、5 万帧包络渲染与 CI 回归门禁，自己反复修 Bug 和维护往往耗费数天。FrameSpec 把这些确定性工程闭环打包进 125 KB 单文件，开箱即用。</p></details>
+      <details><summary>数据会上传到任何服务器吗？</summary><p>不会。全部解码、嗅探、报告与授权校验均在你的本机 <code>127.0.0.1</code> 完成，零外部 CDN 与追踪脚本。</p></details>
+      <details><summary>生成的 C99 / C++17 代码能直接放进 STM32 / ESP32 工程吗？</summary><p>可以。所有函数均为 <code>static inline</code> / <code>inline</code>，零堆内存分配，采用显式字节移位与 <code>memcpy</code> 规避非对齐访问 HardFault，并已通过 <code>clang -std=c99</code> 与 <code>clang++ -std=c++17</code> 的 <code>-Wall -Wextra -Werror</code> 实测。</p></details>
+    </div>
+  </section>
+</main>
+
+<footer class="container">
+  <span>© 2026 FrameSpec Pro v2.0.0 (OverflowLab)</span>
+  <button type="button" class="btn btn-sm" id="btnExportWtp">导出 WTP 事件日志 JSON (<span id="wtpCount">0</span> 条)</button>
+</footer>
+
+<dialog id="wtpDialog" closedby="any" aria-labelledby="wtpTitle">
+  <form id="wtpForm">
+    <div class="dlg-head"><h1 id="wtpTitle">登记早鸟意向 / 付费意愿反馈</h1><button type="button" class="btn btn-sm" id="btnWtpClose">关闭</button></div>
+    <div class="dlg-body">
+      <div id="wtpPlanInfo" style="font-size:0.86rem;color:#7dd3fc"></div>
+      <label id="wtpEmailLabel">GitHub 用户名或称呼（公开 Issue 请勿填私人邮箱）<input type="text" id="wtpEmail" required placeholder="例如：@your_handle 或 嵌入式工程师"></label>
+      <label>如果能直接解析你现有的未知/私有日志，你愿付多少（一次买断）？
+        <select id="wtpPriceBand">
+          <option value="free_only">仅免费版</option>
+          <option value="49_99">¥49 – ¥99</option>
+          <option value="99_199" selected>¥99 – ¥199 ($19–$39)</option>
+          <option value="199_399">¥199 – ¥399 ($39–$79)</option>
+          <option value="team_799_plus">团队/实验室报销 ¥799+</option>
+        </select>
+      </label>
+      <label>你最急需的协议或功能（可选）<textarea id="wtpNeed" rows="3" placeholder="例如：MDF4、CAN-FD、Windows 串口、TLV 嵌套…"></textarea></label>
+      <p style="font-size:0.78rem;color:#94a3b8;line-height:1.45;margin:2px 0 0">隐私说明：未配置外部表单端点时，提交将为你打开预填好的公开 GitHub Issue 模板（由你确认后提交），<strong>切勿填写私人邮箱或未脱敏私有日志</strong>。</p>
+    </div>
+    <div id="wtpFormMsg" style="padding:0 18px 8px;font-size:0.82rem" hidden></div>
+    <div class="dlg-foot"><button type="button" class="btn btn-sm" id="btnWtpCancel">取消</button><button type="submit" class="btn btn-primary btn-sm" id="btnWtpSubmit">提交登记</button></div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" hidden role="status" aria-live="polite"></div>
+
+<script>
+// ==== DEPLOYMENT CONFIGURATION (编辑此处即可启用真实数据收集，无需改下方逻辑) ====
+// FORM_ENDPOINT: 支持 Formspree / Tally / Google Form / 自建 JSON POST 接收地址。留空则显示“未配置”警告并仅存 localStorage。
+// ANALYTICS_SNIPPET: 可选轻量统计脚本 URL（如 GoatCounter / Plausible / Umami），留空则零外链请求。
+window.FRAMESPEC_WTP_CONFIG = window.FRAMESPEC_WTP_CONFIG || {
+  FORM_ENDPOINT: "",
+  ANALYTICS_SNIPPET: "",
+  ANALYTICS_SITE: "",
+};
+// =========================================================================
+
+(function() {
+  const CFG = window.FRAMESPEC_WTP_CONFIG || {};
+  const ENDPOINT = String(CFG.FORM_ENDPOINT || "").trim();
+  const KEY = 'framespec_v2_wtp_events';
+  const LEGACY_KEY = 'framespec_v1_wtp_events';
+  let activePlan = 'early_bird_99';
+
+  // On live GitHub Pages without external SaaS form endpoint, fallback cleanly to pre-filled GitHub Issue template.
+  if (CFG.ANALYTICS_SNIPPET) {
+    const s = document.createElement('script');
+    s.async = true;
+    s.src = CFG.ANALYTICS_SNIPPET;
+    if (CFG.ANALYTICS_SITE) s.dataset.goatcounter = CFG.ANALYTICS_SITE;
+    document.head.appendChild(s);
+  }
+
+  const getEvents = () => {
+    try {
+      const cur = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (Array.isArray(cur)) return cur;
+      return JSON.parse(localStorage.getItem(LEGACY_KEY) || '[]');
+    } catch { return []; }
+  };
+  const saveLocalEvent = ev => {
+    const a = getEvents();
+    a.push(ev);
+    localStorage.setItem(KEY, JSON.stringify(a));
+    document.getElementById('wtpCount').textContent = String(a.length);
+  };
+  const sendEvent = async ev => {
+    const payload = Object.assign({ ts: new Date().toISOString(), page: location.pathname }, ev);
+    if (!ENDPOINT) {
+      saveLocalEvent(Object.assign({ delivery: 'github_issue_flow' }, payload));
+      return { ok: true, localOnly: false, issueFlow: true };
+    }
+    try {
+      const res = await fetch(ENDPOINT, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return { ok: true, localOnly: false };
+    } catch (err) {
+      saveLocalEvent(Object.assign({ delivery: 'fallback_local', error: String(err) }, payload));
+      return { ok: false, localOnly: false, error: String(err) };
+    }
+  };
+  const toast = msg => {
+    const t = document.getElementById('toast'); t.textContent = msg; t.hidden = false;
+    clearTimeout(toast._id); toast._id = setTimeout(() => { t.hidden = true; }, 3200);
+  };
+  document.getElementById('wtpCount').textContent = String(getEvents().length);
+
+  function drawHero() {
+    const c = document.getElementById('heroWave');
+    const dpr = window.devicePixelRatio || 1;
+    const w = c.clientWidth || 500, h = c.clientHeight || 220;
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    const ctx = c.getContext('2d'); ctx.scale(dpr, dpr);
+    ctx.fillStyle = '#050912'; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = '#142038';
+    for (let i = 1; i < 5; i++) { const y = h * i / 5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const n = 220;
+    // Baseline A (gray dashed, overshoot)
+    ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.6; ctx.setLineDash([5, 4]); ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = i / (n - 1) * w, dt = (i - 28) * 0.01;
+      const v = i < 28 ? 0 : 1 - Math.exp(-5.5 * dt) * Math.cos(10.5 * dt) + 0.04 * Math.sin(2 * Math.PI * 12 * dt);
+      const y = h * 0.80 - v * h * 0.48;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke(); ctx.setLineDash([]);
+    // Candidate B (cyan solid, tuned)
+    ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.1; ctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = i / (n - 1) * w, dt = (i - 28) * 0.01;
+      const v = i < 28 ? 0 : 1 - Math.exp(-9.8 * dt) * Math.cos(6.0 * dt);
+      const y = h * 0.80 - v * h * 0.48;
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = '#94a3b8'; ctx.font = '11px monospace'; ctx.fillText('--- v1 (17.43% overshoot)', 12, 18);
+    ctx.fillStyle = '#38bdf8'; ctx.fillText('─── v2 (2.12% overshoot · CI PASS)', 12, 34);
+  }
+  drawHero(); window.addEventListener('resize', drawHero);
+
+  const dlg = document.getElementById('wtpDialog');
+  if (!('closedBy' in HTMLDialogElement.prototype)) {
+    const out = (e, d) => { const r = d.getBoundingClientRect(); return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom; };
+    let dn = false; dlg.addEventListener('pointerdown', e => { dn = out(e, dlg); }); dlg.addEventListener('pointerup', e => { if (dn && out(e, dlg)) dlg.close(); });
+  }
+  const labels = {
+    community_free: '方案：Community 免费版',
+    early_bird_99: '方案：Personal Pro 早鸟版（¥99 / $19 买断）',
+    team_799: '方案：Team / Lab 5 席位版（¥799 / $149 买断）',
+  };
+  const planGroups = {
+    community_free: 'free',
+    early_bird_99: 'paid_early_bird',
+    team_799: 'paid_team',
+  };
+  document.querySelectorAll('[data-plan]').forEach(btn => btn.addEventListener('click', () => {
+    activePlan = btn.dataset.plan;
+    const grp = planGroups[activePlan] || 'unknown';
+    const evName = grp === 'free' ? 'free_plan_click' : 'paid_plan_click';
+    sendEvent({ event: evName, plan: activePlan, plan_group: grp });
+    document.getElementById('wtpPlanInfo').textContent = labels[activePlan] || activePlan;
+    const fm = document.getElementById('wtpFormMsg'); fm.hidden = true; fm.textContent = '';
+    dlg.showModal();
+  }));
+  document.getElementById('btnWtpClose').addEventListener('click', () => dlg.close());
+  document.getElementById('btnWtpCancel').addEventListener('click', () => dlg.close());
+  document.getElementById('wtpForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const subBtn = document.getElementById('btnWtpSubmit');
+    const fm = document.getElementById('wtpFormMsg');
+    subBtn.disabled = true;
+    fm.hidden = false; fm.style.color = '#94a3b8'; fm.textContent = ENDPOINT ? '正在提交…' : '正在写入本地预览日志…';
+    const res = await sendEvent({
+      event: 'waitlist_submit',
+      plan: activePlan,
+      plan_group: planGroups[activePlan] || 'unknown',
+      email: document.getElementById('wtpEmail').value.trim(),
+      price_band: document.getElementById('wtpPriceBand').value,
+      need: document.getElementById('wtpNeed').value.trim(),
+    });
+    subBtn.disabled = false;
+    if (res.ok && !res.localOnly) {
+      fm.style.color = '#34d399'; fm.textContent = '✓ 已成功提交！感谢参与早期验证。';
+      e.target.reset(); toast('已成功提交至数据收集端点');
+      setTimeout(() => dlg.close(), 700);
+    } else if (res.ok && res.issueFlow) {
+      const planText = labels[activePlan] || activePlan;
+      const protoText = document.getElementById('wtpNeed').value.trim() || 'Custom binary / CAN / UART protocol';
+      const handle = document.getElementById('wtpEmail').value.trim();
+      const priceBand = document.getElementById('wtpPriceBand').value;
+      const title = encodeURIComponent('[Early Bird] ' + planText + ' - ' + handle);
+      const body = encodeURIComponent(
+        'Tier: ' + planText + '\n'
+        + 'Price band: ' + priceBand + '\n'
+        + 'Handle: ' + handle + '\n'
+        + 'Protocol / Needs:\n' + protoText + '\n'
+      );
+      const ghUrl = 'https://github.com/Nov0CA1nE-P/framespec/issues/new?template=early-bird-pro.yml&title=' + title + '&body=' + body;
+      fm.style.color = '#34d399';
+      fm.innerHTML = '✓ 已生成登记单：<a href="' + ghUrl + '" target="_blank" rel="noopener" style="color:#38bdf8;text-decoration:underline">点击在 GitHub 提交早鸟 Issue →</a>';
+      toast('请点击链接在 GitHub 完成早鸟登记');
+    } else {
+      fm.style.color = '#fca5a5'; fm.textContent = '提交失败（' + res.error + '），已保存在本地浏览器兜底。';
+      toast('远程提交失败，已本地兜底');
+    }
+  });
+  document.getElementById('btnExportWtp').addEventListener('click', () => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(getEvents(), null, 2)], { type: 'application/json' }));
+    a.download = 'framespec_v2_wtp_events.json'; a.click(); toast('已导出 WTP JSON');
+  });
+})();
+</script>
+</body>
+</html>

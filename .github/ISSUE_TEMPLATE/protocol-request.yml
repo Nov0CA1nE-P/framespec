@@ -1,0 +1,21 @@
+name: Protocol Support / Bug Report
+description: Report a sniffing, decoding, codegen, or serial bug (sanitize private logs first)
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please sanitize or strip sensitive/proprietary data before pasting hex or schema snippets."
+  - type: input
+    id: env
+    attributes:
+      label: OS and Python version
+      placeholder: "e.g., Windows 11 / macOS 15 / Ubuntu 24.04, Python 3.13"
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: Steps to reproduce / expected vs actual behavior
+    validations:
+      required: true

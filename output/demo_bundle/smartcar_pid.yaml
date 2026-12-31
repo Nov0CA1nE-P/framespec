@@ -1,0 +1,58 @@
+name: smartcar_pid
+version: "1.0"
+description: "STM32 smart-car PID & IMU telemetry frame (synthetic demo)"
+framing: sync
+sync: "AA 55"
+endian: little
+checksum: crc16_ccitt
+checksum_scope: after_sync
+timestamp_field: ts_ms
+timestamp_unit: ms
+seq_field: seq
+sample_rate_hz: 100
+fields:
+  - name: seq
+    type: u16
+    description: "Monotonic packet sequence counter"
+  - name: ts_ms
+    type: u32
+    unit: ms
+    description: "MCU tick timestamp"
+  - name: target_mm_s
+    type: i16
+    scale: 0.001
+    unit: m/s
+    description: "Target wheel speed setpoint"
+  - name: speed_mm_s
+    type: i16
+    scale: 0.001
+    unit: m/s
+    description: "Measured wheel speed"
+  - name: steer_cdeg
+    type: i16
+    scale: 0.01
+    unit: deg
+    warn_min: -35
+    warn_max: 35
+    description: "Servo steering angle"
+  - name: gyro_z_dps10
+    type: i16
+    scale: 0.1
+    unit: deg/s
+    description: "Yaw rate from IMU"
+  - name: vbat_mv
+    type: u16
+    scale: 0.001
+    unit: V
+    warn_min: 10.6
+    warn_max: 12.8
+    description: "3S LiPo battery voltage"
+  - name: flags
+    type: bitfield
+    width: u8
+    description: "System status flags"
+    bits:
+      0: motor_enabled
+      1: pid_locked
+      2: battery_low
+      3: imu_saturated

@@ -1,0 +1,107 @@
+VERSION ""
+
+BS_:
+BU_: EV_BMS MCU CHG
+
+BO_ 1626 Reserved_92: 8 RESERVED_FRAMES
+
+BO_ 830 Reserved_63: 8 RESERVED_FRAMES
+
+BO_ 828 Reserved_61: 8 RESERVED_FRAMES
+
+BO_ 824 Reserved_57: 8 RESERVED_FRAMES
+
+BO_ 814 Reserved_47: 8 RESERVED_FRAMES
+
+BO_ 812 Reserved_45: 8 RESERVED_FRAMES
+
+BO_ 810 Reserved_43: 8 RESERVED_FRAMES
+
+BO_ 808 Reserved_41: 8 RESERVED_FRAMES
+
+BO_ 1512 Reserved_336: 8 RESERVED_FRAMES
+
+BO_ 1468 Reserved_293: 8 RESERVED_FRAMES
+
+BO_ 1464 Reserved_289: 8 RESERVED_FRAMES
+
+BO_ 794 Reserved_27: 8 RESERVED_FRAMES
+
+BO_ 1436 Reserved_261: 8 RESERVED_FRAMES
+
+BO_ 792 Reserved_25: 8 RESERVED_FRAMES
+
+BO_ 1308 Reserved_133: 8 RESERVED_FRAMES
+
+BO_ 1306 Reserved_131: 8 RESERVED_FRAMES
+
+BO_ 1026 RAC_CarShareStatus: 8 RAC
+ SG_ CarSharingButtonStatus : 2|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CarSharingAntitheft : 0|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CarSharingMode : 15|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ CarSharingState : 7|3@0+ (1,0) [0|7] "" Vector__XXX
+ SG_ CarSharingLEDStatus : 4|2@0+ (1,0) [0|3] "" Vector__XXX
+ SG_ CarSharingSelfService : 1|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 514 PCU_Torque: 8 PCU
+ SG_ MotorSpeed : 55|16@0- (1,0) [-32768|32767] "rpm"  ESP
+ SG_ BrakeLightSwitch : 7|1@0+ (1,0) [0|1] ""  ESP
+ SG_ DriverTorqueRequest : 23|16@0- (0.1,0) [-3276.8|3276.7] "Nm"  ESP
+ SG_ MotorTorqueInsDenied : 5|1@0+ (1,0) [0|1] ""  ESP
+ SG_ MotorActualTorque : 39|16@0- (0.1,0) [-3276.8|3276.7] "Nm"  ESP
+ SG_ PCUFault : 3|1@0+ (1,0) [0|1] ""  ESP
+ SG_ AcceleratorPedalPosition : 15|8@0+ (0.5,0) [0|127.5] "%"  ESP
+ SG_ TIMStatus : 4|1@0+ (1,0) [0|1] ""  ESP
+
+BO_ 1032 CDCM_Status: 8 CDCM
+ SG_ CDCMFrontDemistSwitch : 27|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMRearDemistSwitch : 24|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMHWVersion : 15|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ ACPresent : 23|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMKeyRun : 28|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMWakeUp : 30|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMSWVersion : 7|8@0+ (1,0) [0|255] "" Vector__XXX
+ SG_ CDCM12VSupply : 55|8@0+ (0.1,0) [0|25.5] "VDC" Vector__XXX
+ SG_ CDCMHeaterFault : 31|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMHVRequest : 38|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMFrontDemist1 : 35|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMCondenserFan : 34|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ EvaporatorTemperature : 47|8@0- (0.8,0) [-102.4|101.6] "deg C" Vector__XXX
+ SG_ CDCMHeaterEnable : 33|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMInverterSupply : 39|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMForcedBlower : 37|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMFrontDemist2 : 36|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ HeaterKnobPosition : 63|8@0+ (1,0) [0|255] "%" Vector__XXX
+ SG_ CDCMRearDemist : 32|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ CDCMOperationState : 19|4@0+ (1,0) [0|15] "" Vector__XXX
+ SG_ CDCMACRequest : 29|1@0+ (1,0) [0|1] "" Vector__XXX
+
+BO_ 778 BMS_SystemData_9: 8 BMS
+ SG_ sys_ignition : 32|1@0+ (1,0) [0|1] "" Vector__XXX
+ SG_ sys_cumCapacity285_310 : 23|16@0+ (1,0) [0|65535] "Ah" Vector__XXX
+ SG_ BatterySOC : 55|16@0+ (0.1,0) [0|6553.5] "%" Vector__XXX
+ SG_ sys_cumCapacity270_285 : 7|16@0+ (1,0) [0|65535] "Ah" Vector__XXX
+
+BO_ 776 BMS_SystemData_7: 8 BMS
+ SG_ sys_numberOfEOC : 39|16@0+ (1,0) [0|65535] "" Vector__XXX
+ SG_ sys_cumOperatingTime : 23|16@0+ (1,0) [0|65535] "days" Vector__XXX
+ SG_ sys_numberOfRegenBreaking : 55|16@0+ (1,0) [0|65535] "" Vector__XXX
+ SG_ sys_ratedCycles : 7|16@0+ (1,0) [0|65535] "" Vector__XXX
+
+BO_ 528 ABS_Brake_1: 7 ABS
+ SG_ EBDFailed : 30|1@0+ (1,0) [0|1] ""  PCU
+ SG_ ABSEvent : 28|1@0+ (1,0) [0|1] ""  PCU
+ SG_ ABSFailed : 27|1@0+ (1,0) [0|1] ""  PCU
+ SG_ DirectionalWheelSpeedSensing : 22|1@0+ (1,0) [0|1] ""  PCU
+ SG_ PCMTyreUsedInCalc : 31|1@0+ (1,0) [0|1] ""  PCU
+ SG_ Brake1Counter : 55|8@0+ (1,0) [0|255] ""  PCU
+
+VAL_ 1026 CarSharingButtonStatus 1 "Pushed" 0 "Not pushed" ;
+VAL_ 1026 CarSharingAntitheft 1 "Enabled, car is not able to start" 0 "Disabled, car is possible to start" ;
+VAL_ 1026 CarSharingMode 3 "Maintenance" 2 "Manager" 1 "Normal" 0 "Test" ;
+VAL_ 1026 CarSharingState 6 "Wait close" 5 "Running" 4 "Try to start" 3 "Waiting driver" 2 "Ready" 1 "Waiting begin time" 0 "Free" ;
+VAL_ 1026 CarSharingLEDStatus 2 "Late" 1 "Reservation" 0 "Free, end request" ;
+VAL_ 514 BrakeLightSwitch 1 "Active" 0 "Not active" ;
+VAL_ 514 MotorTorqueInsDenied 1 "Requested ESP torque is out of motor capacity" 0 "Motor torque controlled by DTR or ESP" ;
+VAL_ 1032 ACPresent 1 "Description for the value '0x1'" 0 "AC not present" ;
+VAL_ 1032 CDCMOperationState 5 "Charge" 4 "Limphome" 3 "Shutdown" 2 "Run" 1 "On" 0 "StartUp" ;
