@@ -358,7 +358,8 @@ int main() {
 """,
                 encoding="utf-8",
             )
-            r = subprocess.run([cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", "test_cpp.cpp", "-o", exe], cwd=t, text=True, capture_output=True)
+            extra_cxx = ["-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"] if (sys.platform == "win32" and "clang++" in cxx.lower()) else []
+            r = subprocess.run([cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", *extra_cxx, "test_cpp.cpp", "-o", exe], cwd=t, text=True, capture_output=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(subprocess.run([str(t / exe)], cwd=t).returncode, 0)
 

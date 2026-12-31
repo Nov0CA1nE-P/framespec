@@ -189,6 +189,7 @@ class TestV2PtySerialBuilderPcapAndCodegen(unittest.TestCase):
             self.skipTest("C/C++ compiler missing")
         c_exe = "tc.exe" if sys.platform == "win32" else "tc"
         cpp_exe = "tcpp.exe" if sys.platform == "win32" else "tcpp"
+        extra_cxx = ["-D_ALLOW_COMPILER_AND_STL_VERSION_MISMATCH"] if (sys.platform == "win32" and "clang++" in cxx.lower()) else []
         for cs in ("fletcher8", "crc16_mcrf4xx"):
             yaml = f"""name: chk_{cs}
 version: "1.0"
@@ -234,7 +235,7 @@ fields:
                 )
                 subprocess.run([cc, "-std=c99", "-Wall", "-Wextra", "-Werror", str(tp / "t.c"), "-o", str(tp / c_exe)], check=True)
                 subprocess.run([str(tp / c_exe)], check=True)
-                subprocess.run([cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", str(tp / "t.cpp"), "-o", str(tp / cpp_exe)], check=True)
+                subprocess.run([cxx, "-std=c++17", "-Wall", "-Wextra", "-Werror", *extra_cxx, str(tp / "t.cpp"), "-o", str(tp / cpp_exe)], check=True)
                 subprocess.run([str(tp / cpp_exe)], check=True)
 
     def test_http_v2_endpoints(self) -> None:

@@ -115,7 +115,7 @@ jobs:
                   ubx_rs.replace("#![no_std]\n", "") + """
           #[test]
           fn ubx_mux_roundtrip_and_bad_length() {
-              let tx = NAV_DOP { i_tow: 123456, g_dop: 110, p_dop: 95, t_dop: 60, v_dop: 80, h_dop: 55, n_dop: 40, e_dop: 35 };
+              let tx = NAV_DOP { iTOW: 123456, gDOP: 110, pDOP: 95, tDOP: 60, vDOP: 80, hDOP: 55, nDOP: 40, eDOP: 35 };
               let mut buf = [0u8; 64];
               let n = tx.pack(&mut buf).unwrap();
               let rx = NAV_DOP::unpack(&buf[..n]).unwrap();
